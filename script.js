@@ -84,14 +84,6 @@ const finddayMonth = (day, month) => {
   }
   return [day, month];
 };
-const bestTime = (value) => {
-  if (value >= "01:00:00" && value < "12:00:00") {
-    value = value + " AM";
-  } else if (value >= "12:00:00" && value < "23:59:59") {
-    value = value + " PM";
-  }
-  return value;
-};
 
 //*Function for changing the background video on the basis of weather form
 const bgchange = (value) => {
@@ -134,7 +126,10 @@ const getWheatherData = async () => {
     let day = date.getDay();
     let month = date.getMonth();
     day = finddayMonth(day, month);
-    let time = date.toLocaleTimeString();
+   let time = date.toLocaleTimeString([], {
+  hour: "2-digit",
+  minute: "2-digit",
+});
     let mainWeather = weather[0].main;
 
     //*Updating the data of the apllication
@@ -145,21 +140,22 @@ const getWheatherData = async () => {
     wheatherForm.innerHTML = mainWeather;
     logo.innerHTML = `<img src ="http://openweathermap.org/img/wn/${weather[0].icon}@4x.png" class="reallogo">`;
     mainTemp.innerHTML = `${Math.round(main.temp - 273.15)}<sup>o</sup> C`;
-    mintemp.innerHTML = `Min : ${Math.round(
-      main.temp_min - 273.15
-    )}<sup>o</sup> C`; // -273.15 is use to convert the Kelvin data into Celcius
-    maxtemp.innerHTML = `Max : ${Math.round(
-      main.temp_max - 273.15
-    )}<sup>o</sup> C`;
+    // mintemp.innerHTML = `Min : ${Math.round(
+    //   main.temp_min - 273.15
+    // )}<sup>o</sup> C`; // -273.15 is use to convert the Kelvin data into Celcius
+    // maxtemp.innerHTML = `Max : ${Math.round(
+    //   main.temp_max - 273.15
+    // )}<sup>o</sup> C`;
+    mintemp.innerHTML = `Min : ${(main.temp_min - 273.15).toFixed(1)}<sup>o</sup> C`;
+
+    maxtemp.innerHTML = `Max : ${(main.temp_max - 273.15).toFixed(1)}<sup>o</sup> C`;
     feelLike.innerHTML = `${Math.round(
       main.feels_like - 273.15
     )}<sup>o</sup> C`;
     humidities.innerHTML = `${main.humidity}%`;
     windVar.innerHTML = `${wind.speed} m/s`;
     pressureVar.innerHTML = `${main.pressure} hPa`;
-    timeDate.innerHTML = `${day[0]}, ${
-      day[1]
-    } ${date.getDate()} ${date.getFullYear()} at ${bestTime(time)}`;
+    timeDate.innerHTML = `${day[0]}, ${day[1]} ${date.getDate()} ${date.getFullYear()} at ${time}`;
   } catch (error) {
     //* Catch block , when unwanted error occur
     console.log(error);
